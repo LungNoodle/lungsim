@@ -3717,31 +3717,42 @@ contains
   !!!#############################################################################
 
     subroutine occlude_vessel(VESSEL_NUMBER, RATIO)
-      !*occlude_vessel:* Occludes/modifies vessel or airway radius based on
-      ! the ratio provided by user. This subroutine is made for partial occlusions
-      ! where the vessel (artery or vein) element number and the ratio is provided by user
-      ! and this will be applied on unstrained radius of the vessels. This subroutine should
-      ! be called after define_rad_from_geom/file so that the tree radii are identified.
-      ! This subroutine is useful for running Pulmonary hypertension or pulmonary embolism cases.
+      !*occlude_vessel:* Partially occludes a vessel (artery or vein) or airway by
+      ! multiplying its radius by RATIO. VESSEL_NUMBER is the element number in
+      ! the geometry (exelem) files, not its position in the element arrays. Call
+      ! after define_rad_from_geom/file and before evaluate_prq: the solve takes
+      ! the narrowed radius as the unstrained radius. RATIO must be above 0;
+      ! below 1 narrows the vessel (0.5 halves the radius).
 
-      integer, intent(in) :: VESSEL_NUMBER  ! Element number that you want to apply occlusion on
-      real(dp), intent(in) :: RATIO   ! partial/or full occlsion ratio (100 means full occlusions
-      !                                 and any other number between 0 and 100 is partial occlusion)
+      integer, intent(in) :: VESSEL_NUMBER  ! geometry element number
+      real(dp), intent(in) :: RATIO   ! radius multiplier, 0 < RATIO
 
+      integer :: ne,ne_local
       character(len=60) :: sub_name
 
       ! --------------------------------------------------------------------------
 
       sub_name = 'occlude_vessel'
       call enter_exit(sub_name,1)
-      ! write(*,*) "before:", elem_field(ne_radius_in, VESSEL_NUMBER)
-      ! write(*,*) "ne_radius_in:", elem_field(ne_radius_in,21)
+      if(RATIO.le.0.0_dp)then
+        print *,'ERROR: occlude_vessel needs a radius ratio above 0, not',RATIO
+        call exit(1)
+      endif
+      ne_local=0
+      do ne=1,num_elems
+        if(elems(ne).eq.VESSEL_NUMBER)then
+          ne_local=ne
+          exit
+        endif
+      enddo
+      if(ne_local.eq.0)then
+        print *,'ERROR: occlude_vessel element is not in the mesh:',VESSEL_NUMBER
+        call exit(1)
+      endif
 
-      elem_field(ne_radius, VESSEL_NUMBER) = RATIO * elem_field(ne_radius, VESSEL_NUMBER)
-      elem_field(ne_radius_in, VESSEL_NUMBER) = RATIO * elem_field(ne_radius_in, VESSEL_NUMBER)
-      elem_field(ne_radius_out, VESSEL_NUMBER) = RATIO * elem_field(ne_radius_out, VESSEL_NUMBER)
-      ! write(*,*) "after:", elem_field(ne_radius_in, VESSEL_NUMBER)
-      ! pause
+      elem_field(ne_radius, ne_local) = RATIO * elem_field(ne_radius, ne_local)
+      elem_field(ne_radius_in, ne_local) = RATIO * elem_field(ne_radius_in, ne_local)
+      elem_field(ne_radius_out, ne_local) = RATIO * elem_field(ne_radius_out, ne_local)
       call enter_exit(sub_name,2)
 
     end subroutine occlude_vessel

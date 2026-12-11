@@ -97,6 +97,8 @@ values use the same units as ``inlet_bc`` and the element flow field (normally
   from aether.pressure_resistance_flow import (
       clear_perfusion_flows,
       evaluate_prq,
+      set_perfusion_flow_independent,
+      set_perfusion_flow_tolerance,
       set_perfusion_flows,
   )
 
@@ -152,6 +154,23 @@ error over all controlled elements is at most ``1e-5``.  If it cannot meet that
 tolerance within 500 outer iterations, ``evaluate_prq`` terminates with a non-zero
 status instead of returning an approximate solution.  Requested flows must therefore
 be achievable under the selected pressure or flow boundary conditions.
+
+The tolerance can be loosened (or tightened) before the solve with
+``set_perfusion_flow_tolerance(1e-3)``; it persists like the prescribed flows.
+
+**Independent control.**  ``set_perfusion_flow_independent(1)`` (before
+``evaluate_prq``) controls every prescribed element by its own factor and leaves
+every other element at its own resistance: no junction groups are formed, and an
+implied flow (e.g. the LPA's, when the RPA's is prescribed under a fixed MPA flow)
+is not controlled.  The unprescribed vessels then set the pressures at the shared
+junctions, as they would if the prescribed branches were narrowed instead, so the
+network outside the prescribed territories solves exactly as with narrowings that
+give the same flows.  The prescriptions must leave at least one route from the
+inlet through no controlled element, and must not prescribe every branch of a
+prescribed element; otherwise the pressures are not determined.  The factors are
+printed after the solve; a factor below one means the branch needs more flow than
+it carries at its own resistance.  ``set_perfusion_flow_independent(0)`` restores
+the default.
 
 The setting persists for later PRQ solves in the same process.  Clear it to restore
 the original solver behaviour::
