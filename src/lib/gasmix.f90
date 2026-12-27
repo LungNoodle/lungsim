@@ -548,8 +548,8 @@ contains
        volume_change = elem_field(ne_dvdt,ne)*inlet_flow*dt
        ratio = (volume_change+elem_field(ne_vol,ne))/elem_field(ne_vol,ne)
        elem_field(ne_vol,ne)=elem_field(ne_vol,ne)*ratio
-       elem_field(ne_length,ne)=elem_field(ne_length,ne)*(ratio)**(1/3)
-       elem_field(ne_radius,ne)=elem_field(ne_radius,ne)*(ratio)**(1/3)
+       elem_field(ne_length,ne)=elem_field(ne_length,ne)*ratio**(1.0_dp/3.0_dp)
+       elem_field(ne_radius,ne)=elem_field(ne_radius,ne)*ratio**(1.0_dp/3.0_dp)
     enddo
 
 !!! calculate the total model volume
@@ -737,8 +737,8 @@ contains
        do nchild=1,num_list_total
           ne_child=elem_list_total(nchild)
           elem_field(ne_vol,ne_child)=elem_field(ne_vol,ne_child)*ratio
-          elem_field(ne_length,ne_child)=elem_field(ne_length,ne_child)*(ratio)**(1/3)
-          elem_field(ne_radius,ne_child)=elem_field(ne_radius,ne_child)*(ratio)**(1/3)
+          elem_field(ne_length,ne_child)=elem_field(ne_length,ne_child)*ratio**(1.0_dp/3.0_dp)
+          elem_field(ne_radius,ne_child)=elem_field(ne_radius,ne_child)*ratio**(1.0_dp/3.0_dp)
           elem_field(ne_dvdt,ne_child)=elem_field(ne_Vdot,ne_stem)*&
                elem_field(ne_vol,ne_child)/&
                (unit_field(nu_vol,nunit)-elem_field(ne_vol,ne_stem))
